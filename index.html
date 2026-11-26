@@ -1137,6 +1137,50 @@
       display: none;
     }
 
+    /* once the readout sweep is over, pins answer at once */
+    .dotmap.is-done .pin { transition-delay: 0s; }
+
+    /* a picked place gets a ring in its own colour; the rest step back */
+    .pin.is-picked { box-shadow: 0 0 0 1.5px var(--color-bg), 0 0 0 3px var(--pin); }
+    .dotmap.has-pick .pin:not(.is-picked) { opacity: 0.3; }
+
+    /* Touch screens: a fingertip covers several pins, so the places under it are
+       listed below the map instead, west to east; a sideways slide updates the list
+       and a readout line marks the finger */
+    .dotmap-list,
+    .dotmap-cursor { display: none; }
+
+    @media (hover: none) {
+      .dotmap { touch-action: pan-y pinch-zoom; }
+
+      .dotmap-cursor {
+        display: block;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: var(--cx, 0);
+        width: 1px;
+        background: var(--color-accent);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+
+      .dotmap.is-touching .dotmap-cursor { opacity: 0.5; }
+
+      .dotmap-list {
+        display: block;
+        margin-top: 12px;
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--color-text);
+      }
+
+      .dotmap-list .hint { margin: 0; color: var(--color-text-tertiary); }
+      .dotmap-list.has-pick .hint { display: none; }
+      .dotmap-list ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    }
+
     .tip-row {
       display: flex;
       align-items: baseline;
@@ -1764,6 +1808,11 @@
           <canvas aria-hidden="true"></canvas>
           <div class="dotmap-pins" role="group" aria-label="Places"></div>
           <div class="dotmap-tip" role="tooltip" hidden></div>
+          <div class="dotmap-cursor" aria-hidden="true"></div>
+        </div>
+        <div class="dotmap-list" id="dotmap-list" aria-live="polite">
+          <p class="hint">Tap the map, or slide a finger across it, to list the places.</p>
+          <ul></ul>
         </div>
         <p class="legend"><span><i class="dot-lived"></i>Lived / studied</span><span><i class="dot-conference"></i>Conference / visit</span><span><i class="dot-collaborator"></i>Collaborator</span></p>
       </section>
@@ -2346,17 +2395,76 @@
       const local = e => { const r = root.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 
       root.addEventListener('pointermove', e => {
-        if (e.pointerType === 'touch') return;
+        if (e.pointerType !== 'mouse') return;
         const list = near(...local(e), 10);
         list.length ? showTip(list) : hideTip();
       });
       root.addEventListener('pointerleave', hideTip);
+
+      // Touch screens: a fingertip covers several pins, so everything under it is
+      // listed below the map (west to east, so a slide never reshuffles the rows),
+      // ringed on the map, and a readout line follows the finger
+      const panel = document.getElementById('dotmap-list');
+      const rows = panel.querySelector('ul');
+      const cursor = root.querySelector('.dotmap-cursor');
+      const listing = () => getComputedStyle(panel).display !== 'none';
+      let start = null, sliding = false;
+      function pick(x, y) {
+        let found = near(x, y, 22);
+        if (!found.length) found = near(x, y, 40).slice(0, 1);
+        found = order.filter(q => found.includes(q));
+        pins.forEach(q => q.el.classList.toggle('is-picked', found.includes(q)));
+        root.classList.toggle('has-pick', found.length > 0);
+        panel.classList.toggle('has-pick', found.length > 0);
+        rows.textContent = '';
+        found.forEach(pin => {
+          const row = document.createElement('li');
+          const dot = document.createElement('i');
+          row.className = 'tip-row';
+          dot.className = 'tip-dot';
+          dot.dataset.kind = pin.p[2];
+          row.append(dot, document.createTextNode(pin.p[3]));
+          rows.appendChild(row);
+        });
+      }
+      const fingerAt = e => {
+        const [x, y] = local(e);
+        const cx = Math.min(Math.max(x, 0), root.clientWidth), cy = Math.min(Math.max(y, 0), root.clientHeight);
+        cursor.style.setProperty('--cx', cx + 'px');
+        pick(cx, cy);
+      };
+      // a tap picks, a sideways slide browses, and a vertical swipe just scrolls
+      // the page (touch-action hands it to the browser, which cancels the pointer)
+      const release = () => { start = null; sliding = false; root.classList.remove('is-touching'); };
+      root.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' || !listing()) return;
+        start = [e.clientX, e.clientY];
+        hideTip();
+      });
+      root.addEventListener('pointermove', e => {
+        if (!start) return;
+        if (!sliding && Math.abs(e.clientX - start[0]) > 6) { sliding = true; root.classList.add('is-touching'); }
+        if (sliding) fingerAt(e);
+      });
+      root.addEventListener('pointerup', e => {
+        if (start && !sliding && Math.hypot(e.clientX - start[0], e.clientY - start[1]) <= 10) fingerAt(e);
+        release();
+      });
+      root.addEventListener('pointercancel', release);
       root.addEventListener('click', e => {
-        if (e.detail === 0) return;  // keyboard activation; focus already shows the tip
+        if (e.detail === 0 || listing()) return;  // keyboard (focus shows the tip) or the touch list
         const list = near(...local(e), 18);  // fingers get a wider reach
         list.length ? showTip(list) : hideTip();
       });
       document.addEventListener('click', e => { if (!root.contains(e.target)) hideTip(); });
+      // A tap elsewhere clears the list. iOS sends no click for taps on plain text,
+      // so taps are read from pointer events; a finger that moved was scrolling.
+      let downAt = null;
+      document.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+      document.addEventListener('pointerup', e => {
+        if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 10) return;
+        if (!root.contains(e.target) && !panel.contains(e.target)) pick(-1e3, -1e3);
+      });
       layer.addEventListener('focusin', e => {
         const pin = pins.find(q => q.el === e.target);
         if (pin) showTip([pin]);
@@ -2417,7 +2525,7 @@
       function acquire() {
         root.classList.add('is-live');
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          shownRows = ROWS; draw(); return;
+          shownRows = ROWS; draw(); root.classList.add('is-done'); return;
         }
         const t0 = performance.now();
         (function frame(now) {
@@ -2427,6 +2535,7 @@
           sweepY = t < 1 ? e * root.clientHeight : -1;
           draw();
           if (t < 1) requestAnimationFrame(frame);
+          else root.classList.add('is-done');
         })(t0);
       }
 
