@@ -16,7 +16,7 @@ Outside of research, my wife and I love exploring the world and collecting fridg
 
 ## News
 
-- **Nov 2026**: Spent four days at [**portableMRI NerdFest-2**](https://www.mrinerdfest.org/) in Shenzhen. Our gradient coil team won the Best Video Award!
+- **Nov 2026**: Spent four days at [**portableMRI NerdFest-2**](https://www.mrinerdfest.org/) in Shenzhen. Our gradient coil team won the Best Video Award! [3D](https://wenqihuang.me/nerdfest2-gradient-viewer/)
 - **Sep 2026**: Presented two papers at **MICCAI 2026** in Strasbourg: [*Gabor Primitives for Accelerated Cardiac Cine MRI Reconstruction*](https://arxiv.org/abs/2603.05681) (spotlight) and [*Primitive Representation Learning for Unsupervised Dynamic Contrast Enhanced MRI Reconstruction*](https://arxiv.org/html/2608.18055v2) (poster at the OFF-GRID workshop).
 - **Aug 2026**: Went to **Mallorca** for the total solar eclipse. Absolutely stunning.
 - **Jun 2026**: New preprint out! [*Gaussian Primitives for Distortion-Corrected Diffusion MRI*](https://arxiv.org/abs/2606.31521) — joint field-map and image estimation from rotated-view EPI, continuing our collaboration with Stanford and UCSF.
