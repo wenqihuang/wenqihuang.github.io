@@ -914,6 +914,13 @@
       opacity: 1;
     }
 
+    /* once the sharp photo is in, the blurred base steps out, so its blur
+       does not glow around the edges of a bright photo */
+    .lightbox-thumb.is-covered {
+      opacity: 0;
+      transition: opacity 0.2s ease 0.45s;
+    }
+
     .lightbox-caption {
       display: flex;
       justify-content: center;
@@ -1033,6 +1040,7 @@
     @media (prefers-reduced-motion: reduce) {
       .lightbox,
       .lightbox-img,
+      .lightbox-thumb.is-covered,
       .news-photos svg {
         transition: none;
       }
@@ -1573,8 +1581,9 @@
     <section class="section sec news" id="news">
       <h2 class="sh">News</h2>
       <ol class="rows news-list" id="news-list">
+        <li class="row news-item" style="--k:5"><div class="meta"><span class="d">Nov 2026</span></div><div class="x">Spent four days at <a href="https://www.mrinerdfest.org/" target="_blank" rel="noopener"><strong>portableMRI <span class="nw">NerdFest-2</span></strong></a> in Shenzhen. Our gradient&nbsp;coil team won the Best Video Award!<button type="button" class="news-photos" data-gallery="nerdfest" aria-label="View three photos from portableMRI NerdFest-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="14.31" y1="8" x2="20.05" y2="17.94"/><line x1="9.69" y1="8" x2="21.17" y2="8"/><line x1="7.38" y1="12" x2="13.12" y2="2.06"/><line x1="9.69" y1="16" x2="3.95" y2="6.06"/><line x1="14.31" y1="16" x2="2.83" y2="16"/><line x1="16.62" y1="12" x2="10.88" y2="21.94"/></svg>Photos</button></div></li>
         <li class="row news-item" style="--k:0"><div class="meta"><span class="d">Sep 2026</span></div><div class="x">Presented two papers at <strong>MICCAI 2026</strong> in Strasbourg: <a href="https://arxiv.org/abs/2603.05681" target="_blank" rel="noopener"><em>Gabor Primitives for Accelerated Cardiac Cine MRI Reconstruction</em></a> (spotlight) and <a href="https://arxiv.org/html/2608.18055v2" target="_blank" rel="noopener"><em>Primitive Representation Learning for Unsupervised Dynamic Contrast Enhanced MRI Reconstruction</em></a> (poster at the <span class="nw">OFF-GRID</span> workshop).</div></li>
-        <li class="row news-item" style="--k:1"><div class="meta"><span class="d">Aug 2026</span></div><div class="x">Went to <strong>Mallorca</strong> for the total solar eclipse. Absolutely stunning.<button type="button" class="news-photos" id="eclipse-trigger" aria-label="View three eclipse photos"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="14.31" y1="8" x2="20.05" y2="17.94"/><line x1="9.69" y1="8" x2="21.17" y2="8"/><line x1="7.38" y1="12" x2="13.12" y2="2.06"/><line x1="9.69" y1="16" x2="3.95" y2="6.06"/><line x1="14.31" y1="16" x2="2.83" y2="16"/><line x1="16.62" y1="12" x2="10.88" y2="21.94"/></svg>Photos</button></div></li>
+        <li class="row news-item" style="--k:1"><div class="meta"><span class="d">Aug 2026</span></div><div class="x">Went to <strong>Mallorca</strong> for the total solar eclipse. Absolutely stunning.<button type="button" class="news-photos" data-gallery="eclipse" aria-label="View three eclipse photos"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="14.31" y1="8" x2="20.05" y2="17.94"/><line x1="9.69" y1="8" x2="21.17" y2="8"/><line x1="7.38" y1="12" x2="13.12" y2="2.06"/><line x1="9.69" y1="16" x2="3.95" y2="6.06"/><line x1="14.31" y1="16" x2="2.83" y2="16"/><line x1="16.62" y1="12" x2="10.88" y2="21.94"/></svg>Photos</button></div></li>
         <li class="row news-item" style="--k:2"><div class="meta"><span class="d">Jun 2026</span></div><div class="x">New preprint out! <a href="https://arxiv.org/abs/2606.31521" target="_blank" rel="noopener"><em>Gaussian Primitives for <span class="nw">Distortion-Corrected</span> Diffusion MRI</em></a> &mdash; joint <span class="nw">field-map</span> and image estimation from <span class="nw">rotated-view</span> EPI, continuing our collaboration with Stanford and UCSF.</div></li>
         <li class="row news-item" style="--k:3"><div class="meta"><span class="d">May 2026</span></div><div class="x">Gave a talk at the <a href="https://indico.tugraz.at/event/126/" target="_blank" rel="noopener"><strong>SFB <span class="nw">MR-DYNAMO</span> Workshop on Mathematical Methods in MRI</strong></a> in Graz.</div></li>
         <li class="row news-item" style="--k:4"><div class="meta"><span class="d">May 2026</span></div><div class="x"><a href="https://arxiv.org/abs/2603.05681" target="_blank" rel="noopener"><em>Gabor Primitives for Cardiac Cine MRI</em></a> got provisionally accepted at <strong>MICCAI 2026</strong>!</div></li>
@@ -2430,8 +2439,8 @@
     })();
   </script>
 
-  <!-- ====== PHOTO LIGHTBOX (eclipse, Mallorca 12 Aug 2026) ====== -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Eclipse photos" aria-hidden="true">
+  <!-- ====== PHOTO LIGHTBOX (shared by every news item with a Photos pill) ====== -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photos" aria-hidden="true">
     <span class="lightbox-counter" id="lightbox-counter" aria-hidden="true"></span>
     <button type="button" class="lightbox-btn lightbox-close" id="lightbox-close" aria-label="Close (Esc)">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -2454,29 +2463,57 @@
   </div>
 
   <script>
-    /* ====== Eclipse photo lightbox — Mallorca, 12 Aug 2026 ====== */
+    /* ====== Photo lightbox ======
+       Each Photos pill names its set in data-gallery; one dialog shows them all */
     (function() {
-      const trigger = document.getElementById('eclipse-trigger');
       const box = document.getElementById('lightbox');
-      if (!trigger || !box) return;
+      const triggers = document.querySelectorAll('.news-photos[data-gallery]');
+      if (!box || !triggers.length) return;
 
-      const PHOTOS = [
-        {
-          src: 'images/eclipse/eclipse-1.webp',
-          thumb: 'images/eclipse/eclipse-1-thumb.webp',
-          alt: 'Diamond ring at second contact, the last bead of sunlight shining through high cloud'
+      const GALLERIES = {
+        // Mallorca, 12 Aug 2026
+        eclipse: {
+          label: 'Eclipse photos',
+          photos: [
+            {
+              src: 'images/eclipse/eclipse-1.webp',
+              thumb: 'images/eclipse/eclipse-1-thumb.webp',
+              alt: 'Diamond ring at second contact, the last bead of sunlight shining through high cloud'
+            },
+            {
+              src: 'images/eclipse/eclipse-2.webp',
+              thumb: 'images/eclipse/eclipse-2-thumb.webp',
+              alt: 'Totality: the solar corona around the black lunar disk, with a pink prominence on the left edge'
+            },
+            {
+              src: 'images/eclipse/eclipse-3.webp',
+              thumb: 'images/eclipse/eclipse-3-thumb.webp',
+              alt: 'The partially eclipsed sun, a crescent, setting into the Mediterranean among sailing boats'
+            }
+          ]
         },
-        {
-          src: 'images/eclipse/eclipse-2.webp',
-          thumb: 'images/eclipse/eclipse-2-thumb.webp',
-          alt: 'Totality: the solar corona around the black lunar disk, with a pink prominence on the left edge'
-        },
-        {
-          src: 'images/eclipse/eclipse-3.webp',
-          thumb: 'images/eclipse/eclipse-3-thumb.webp',
-          alt: 'The partially eclipsed sun, a crescent, setting into the Mediterranean among sailing boats'
+        // portableMRI NerdFest-2, CUHK-Shenzhen, 20 to 23 Nov 2026
+        nerdfest: {
+          label: 'Photos from portableMRI NerdFest-2',
+          photos: [
+            {
+              src: 'images/nerdfest/nerdfest-1.webp',
+              thumb: 'images/nerdfest/nerdfest-1-thumb.webp',
+              alt: 'Our team gathered around a gradient coil we were winding, with the other teams at work in the hall behind'
+            },
+            {
+              src: 'images/nerdfest/nerdfest-2.webp',
+              thumb: 'images/nerdfest/nerdfest-2-thumb.webp',
+              alt: 'Holding up one of our finished gradient coils, the wire laid in the grooves of its printed former'
+            },
+            {
+              src: 'images/nerdfest/nerdfest-3.webp',
+              thumb: 'images/nerdfest/nerdfest-3-thumb.webp',
+              alt: 'The Cinematic Spectacle trophy, our Best Video Award'
+            }
+          ]
         }
-      ];
+      };
 
       const img = document.getElementById('lightbox-img');
       const thumb = document.getElementById('lightbox-thumb');
@@ -2486,18 +2523,26 @@
       const btnPrev = document.getElementById('lightbox-prev');
       const btnNext = document.getElementById('lightbox-next');
 
+      let PHOTOS = [];
+      let dots = [];
       let index = 0;
       let lastFocus = null;
 
-      const dots = PHOTOS.map((p, i) => {
-        const d = document.createElement('button');
-        d.type = 'button';
-        d.className = 'lightbox-dot';
-        d.setAttribute('aria-label', 'Photo ' + (i + 1) + ' of ' + PHOTOS.length);
-        d.addEventListener('click', () => show(i));
-        dotsWrap.appendChild(d);
-        return d;
-      });
+      function setGallery(name) {
+        const g = GALLERIES[name];
+        PHOTOS = g.photos;
+        box.setAttribute('aria-label', g.label);
+        dotsWrap.textContent = '';
+        dots = PHOTOS.map((p, i) => {
+          const d = document.createElement('button');
+          d.type = 'button';
+          d.className = 'lightbox-dot';
+          d.setAttribute('aria-label', 'Photo ' + (i + 1) + ' of ' + PHOTOS.length);
+          d.addEventListener('click', () => show(i));
+          dotsWrap.appendChild(d);
+          return d;
+        });
+      }
 
       function preload(i) {
         const p = PHOTOS[(i + PHOTOS.length) % PHOTOS.length];
@@ -2509,22 +2554,29 @@
         index = (i + PHOTOS.length) % PHOTOS.length;
         const p = PHOTOS[index];
         img.classList.remove('is-loaded');
+        thumb.classList.remove('is-covered');
         thumb.src = p.thumb;
         img.src = p.src;
         img.alt = p.alt;
         counter.textContent = (index + 1) + ' / ' + PHOTOS.length;
         dots.forEach((d, j) => d.classList.toggle('is-active', j === index));
-        if (img.complete) img.classList.add('is-loaded');
+        if (img.complete) sharp();
         preload(index + 1);
         preload(index - 1);
       }
 
-      img.addEventListener('load', () => img.classList.add('is-loaded'));
+      function sharp() {
+        img.classList.add('is-loaded');
+        thumb.classList.add('is-covered');
+      }
 
-      function open(i) {
+      img.addEventListener('load', sharp);
+
+      function open(name, trigger) {
         // Safari does not focus a button on click, so fall back to the trigger
         lastFocus = document.activeElement !== document.body ? document.activeElement : trigger;
-        show(i || 0);
+        setGallery(name);
+        show(0);
         box.classList.add('is-open');
         box.removeAttribute('aria-hidden');
         document.body.style.overflow = 'hidden';
@@ -2554,7 +2606,6 @@
         }
       }
 
-      trigger.addEventListener('click', () => open(0));
       btnClose.addEventListener('click', close);
       btnPrev.addEventListener('click', () => show(index - 1));
       btnNext.addEventListener('click', () => show(index + 1));
@@ -2570,17 +2621,23 @@
         touchX = null;
       }, { passive: true });
 
-      // Warm the low-res bases on intent rather than on every page load, so
-      // visitors who never open the photos pay nothing for them
-      let warmed = false;
-      function warm() {
-        if (warmed) return;
-        warmed = true;
-        PHOTOS.forEach(p => { const im = new Image(); im.src = p.thumb; });
-      }
-      trigger.addEventListener('pointerenter', warm);
-      trigger.addEventListener('focus', warm);
-      trigger.addEventListener('touchstart', warm, { passive: true });
+      triggers.forEach(trigger => {
+        const name = trigger.dataset.gallery;
+        if (!GALLERIES[name]) return;
+        trigger.addEventListener('click', () => open(name, trigger));
+
+        // Warm the low-res bases on intent rather than on every page load, so
+        // visitors who never open the photos pay nothing for them
+        let warmed = false;
+        function warm() {
+          if (warmed) return;
+          warmed = true;
+          GALLERIES[name].photos.forEach(p => { const im = new Image(); im.src = p.thumb; });
+        }
+        trigger.addEventListener('pointerenter', warm);
+        trigger.addEventListener('focus', warm);
+        trigger.addEventListener('touchstart', warm, { passive: true });
+      });
     })();
   </script>
 </body>
